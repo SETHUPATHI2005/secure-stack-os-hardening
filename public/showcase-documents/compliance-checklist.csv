@@ -1,0 +1,7 @@
+Control ID,Framework,Control Name,Owner,Status,Last Review Date,Next Review Date,Evidence Reference
+AC-01,SOC 2,Least Privilege Access,Security Team,Compliant,2026-02-20,2026-05-20,EV-AC-001
+AC-02,ISO 27001,MFA for Admin Accounts,IT Operations,Compliant,2026-03-01,2026-06-01,EV-AC-014
+LG-01,SOC 2,Centralized Logging,Platform Team,In Progress,2026-03-10,2026-04-10,EV-LG-220
+IR-01,ISO 27001,Incident Response Runbook,SOC,Compliant,2026-01-28,2026-04-28,EV-IR-117
+VM-01,SOC 2,Monthly Vulnerability Scans,Security Team,Compliant,2026-03-05,2026-04-05,EV-VM-008
+BC-01,ISO 27001,Backup Recovery Testing,Infrastructure,Non-Compliant,2026-02-11,2026-03-31,EV-BC-312

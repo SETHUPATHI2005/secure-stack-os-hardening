@@ -1,0 +1,6 @@
+timestamp,user,action,resource,status,ip_address,user_agent
+2026-03-24T08:12:43Z,analyst1@securestack.example,LOGIN,/login,success,10.20.4.19,"Mozilla/5.0"
+2026-03-24T08:15:01Z,analyst1@securestack.example,VIEW,/incidents,success,10.20.4.19,"Mozilla/5.0"
+2026-03-24T08:16:12Z,lead.soc@securestack.example,UPDATE,/incidents/INC-2026-002,success,10.20.4.22,"Mozilla/5.0"
+2026-03-24T08:20:54Z,unknown,LOGIN,/login,failure,198.51.100.24,"curl/8.2"
+2026-03-24T09:03:10Z,grc.lead@securestack.example,EXPORT,/reports,success,10.20.4.44,"Mozilla/5.0"

@@ -1,0 +1,35 @@
+{
+  "module": "compliance",
+  "frameworks": [
+    {
+      "id": "CMP-001",
+      "framework": "ISO 27001",
+      "control": "A.9 Access Control",
+      "status": "compliant",
+      "owner": "GRC Team",
+      "last_audit": "2026-03-01",
+      "next_audit": "2026-06-01",
+      "evidence": "EV-ISO-A9-102"
+    },
+    {
+      "id": "CMP-002",
+      "framework": "SOC 2",
+      "control": "CC6.1 Logical Access",
+      "status": "in-progress",
+      "owner": "Security Engineering",
+      "last_audit": "2026-02-12",
+      "next_audit": "2026-04-15",
+      "evidence": "EV-SOC2-CC61-018"
+    },
+    {
+      "id": "CMP-003",
+      "framework": "NIST CSF",
+      "control": "PR.AC-4 Access permissions",
+      "status": "non-compliant",
+      "owner": "Identity Team",
+      "last_audit": "2026-01-30",
+      "next_audit": "2026-03-30",
+      "evidence": "EV-NIST-PRAC4-007"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "module": "vulnerabilities",
+  "scanDate": "2026-03-24",
+  "items": [
+    {
+      "id": "VUL-2026-101",
+      "cve_id": "CVE-2025-9988",
+      "title": "OpenSSL memory handling flaw in legacy container",
+      "cvss_score": 9.4,
+      "severity": "critical",
+      "status": "open",
+      "asset": "payments-api-prod",
+      "owner": "Platform Team"
+    },
+    {
+      "id": "VUL-2026-102",
+      "cve_id": "CVE-2024-7642",
+      "title": "TLS downgrade risk in edge gateway",
+      "cvss_score": 7.8,
+      "severity": "high",
+      "status": "in-progress",
+      "asset": "edge-gateway-01",
+      "owner": "Network Security"
+    },
+    {
+      "id": "VUL-2026-103",
+      "cve_id": "CVE-2023-4411",
+      "title": "Missing secure cookie flags in internal admin portal",
+      "cvss_score": 6.1,
+      "severity": "medium",
+      "status": "resolved",
+      "asset": "admin-portal",
+      "owner": "Application Team"
+    }
+  ]
+}

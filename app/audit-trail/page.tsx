@@ -25,15 +25,29 @@ export default function AuditTrailPage() {
   useEffect(() => {
     async function fetchAuditTrail() {
       try {
-        const response = await fetch('/api/audit-trail', {
+        let response = await fetch('/api/audit-trail', {
           credentials: 'include',
         });
 
-        if (!response.ok) {
-          throw new Error('Failed to fetch audit trail');
+        if (response.status === 401) {
+          const refreshResponse = await fetch('/api/auth/refresh', {
+            method: 'POST',
+            credentials: 'include',
+          });
+
+          if (refreshResponse.ok) {
+            response = await fetch('/api/audit-trail', {
+              credentials: 'include',
+            });
+          }
         }
 
         const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data?.error || 'Failed to fetch audit trail');
+        }
+
         setEntries(data.entries || []);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'An error occurred');

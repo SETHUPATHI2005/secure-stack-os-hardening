@@ -27,15 +27,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     checkAuth();
   }, []);
 
+  async function tryRefreshSession(): Promise<boolean> {
+    try {
+      const refreshResponse = await fetch('/api/auth/refresh', {
+        method: 'POST',
+        credentials: 'include',
+      });
+
+      return refreshResponse.ok;
+    } catch {
+      return false;
+    }
+  }
+
   async function checkAuth() {
     try {
-      const response = await fetch('/api/auth/me');
-      const data = await response.json();
+      let response = await fetch('/api/auth/me', {
+        credentials: 'include',
+      });
+      let data = await response.json();
+
+      if (!data.authenticated) {
+        const refreshed = await tryRefreshSession();
+        if (refreshed) {
+          response = await fetch('/api/auth/me', {
+            credentials: 'include',
+          });
+          data = await response.json();
+        }
+      }
+
       if (data.authenticated) {
         setUser(data.user);
+      } else {
+        setUser(null);
       }
     } catch (error) {
       console.error('Auth check failed:', error);
+      setUser(null);
     } finally {
       setLoading(false);
     }

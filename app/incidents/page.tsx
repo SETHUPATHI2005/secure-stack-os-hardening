@@ -35,7 +35,8 @@ export default function IncidentsPage() {
     try {
       const response = await fetch('/api/incidents');
       const data = await response.json();
-      setIncidents(data);
+       // Ensure we have an array (handle error responses)
+       setIncidents(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Failed to fetch incidents:', error);
     } finally {

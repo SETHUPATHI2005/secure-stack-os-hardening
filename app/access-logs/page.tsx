@@ -26,7 +26,8 @@ export default function AccessLogsPage() {
     try {
       const response = await fetch('/api/access-logs');
       const data = await response.json();
-      setLogs(data);
+      // Ensure we have an array (handle error responses)
+      setLogs(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Failed to fetch access logs:', error);
     } finally {

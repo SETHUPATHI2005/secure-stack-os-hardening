@@ -1,0 +1,6 @@
+Risk ID,Title,Category,Likelihood,Impact,Risk Score,Owner,Mitigation,Status
+R-001,Unpatched internet-facing service,Technical,4,5,20,Platform Team,Weekly patch cycles and virtual patching,Open
+R-002,Over-privileged user accounts,Access,3,4,12,Security Team,Quarterly access reviews and JIT elevation,Mitigated
+R-003,Single cloud region dependency,Resilience,3,5,15,Infrastructure Team,Multi-region failover architecture,In Progress
+R-004,Weak third-party vendor controls,Third-Party,2,4,8,GRC Team,Vendor security due diligence and annual reassessment,Open
+R-005,Insufficient log retention,Compliance,2,3,6,Platform Team,12-month log retention and archive policy,Closed

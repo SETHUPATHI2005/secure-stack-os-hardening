@@ -31,13 +31,18 @@ export default function DashboardPage() {
           fetch('/api/compliance').then((r) => r.json()),
         ]);
 
+        // Ensure we have arrays (handle error responses)
+        const incidentsArray = Array.isArray(incidents) ? incidents : [];
+        const vulnerabilitiesArray = Array.isArray(vulnerabilities) ? vulnerabilities : [];
+        const complianceArray = Array.isArray(compliance) ? compliance : [];
+
         setStats({
-          openIncidents: incidents.filter((i: any) => i.status === 'open').length,
-          criticalVulnerabilities: vulnerabilities.filter(
+          openIncidents: incidentsArray.filter((i: any) => i.status === 'open').length,
+          criticalVulnerabilities: vulnerabilitiesArray.filter(
             (v: any) => v.cvss_score >= 9
           ).length,
-          complianceFrameworks: compliance.length,
-          recentIncidents: incidents.slice(0, 5),
+          complianceFrameworks: complianceArray.length,
+          recentIncidents: incidentsArray.slice(0, 5),
         });
       } catch (error) {
         console.error('Failed to fetch stats:', error);

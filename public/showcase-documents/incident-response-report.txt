@@ -1,0 +1,35 @@
+INCIDENT RESPONSE REPORT
+========================
+
+Incident ID: IR-2026-014
+Date Opened: 2026-03-21 09:42 UTC
+Date Closed: 2026-03-21 14:15 UTC
+Severity: High
+Status: Resolved
+
+Summary:
+Multiple failed SSH login attempts were detected against production bastion host.
+
+Detection Source:
+- SIEM rule: Excessive authentication failures
+- Source IP: 198.51.100.24
+
+Timeline:
+- 09:42 UTC: Alert generated
+- 09:47 UTC: Analyst triage completed
+- 10:03 UTC: Source IP blocked at firewall
+- 10:40 UTC: Credential audit initiated
+- 12:55 UTC: Forced key rotation completed
+- 14:15 UTC: Incident closed
+
+Root Cause:
+Compromised credentials used by external actor for brute-force attempts.
+
+Corrective Actions:
+1. Rotated all privileged SSH keys.
+2. Enabled additional geo-IP restrictions.
+3. Updated SIEM rule for improved alert fidelity.
+4. Scheduled mandatory secure key management training.
+
+Prepared By:
+Security Operations Center (SOC)

@@ -40,17 +40,23 @@ export async function POST(request: NextRequest) {
     const accessToken = generateAccessToken({
       userId: user.id,
       email: user.email,
-      tokenVersion: user.token_version,
+      tokenVersion: user.token_version ?? 1,
     });
     const refreshToken = generateRefreshToken({
       userId: user.id,
       email: user.email,
-      tokenVersion: user.token_version,
+      tokenVersion: user.token_version ?? 1,
     });
 
     // Create response
     const response = NextResponse.json(
-      { user: { id: user.id, email: user.email, name: user.name } },
+      {
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.full_name ?? user.name,
+        },
+      },
       { status: 200 }
     );
 
@@ -72,8 +78,12 @@ export async function POST(request: NextRequest) {
     return response;
   } catch (error) {
     console.error('Login error:', error);
+    const message =
+      process.env.NODE_ENV === 'development' && error instanceof Error
+        ? error.message
+        : 'Internal server error';
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: message },
       { status: 500 }
     );
   }

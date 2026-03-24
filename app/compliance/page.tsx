@@ -34,7 +34,8 @@ export default function CompliancePage() {
     try {
       const response = await fetch('/api/compliance');
       const data = await response.json();
-      setItems(data);
+       // Ensure we have an array (handle error responses)
+       setItems(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Failed to fetch compliance:', error);
     } finally {

@@ -1,9 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase';
+import { isSupabaseConfigured, supabaseAdmin } from '@/lib/supabase';
 import { hashPassword, generateAccessToken, generateRefreshToken } from '@/lib/auth.server';
 
 export async function POST(request: NextRequest) {
   try {
+    if (!isSupabaseConfigured) {
+      return NextResponse.json(
+        {
+          error:
+            'Server is not configured. Add Supabase keys in .env.local (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY).',
+        },
+        { status: 503 }
+      );
+    }
+
     const { email, password, name } = await request.json();
 
     if (!email || !password || !name) {
@@ -36,9 +46,8 @@ export async function POST(request: NextRequest) {
       .insert([
         {
           email,
-          name,
+          full_name: name,
           password_hash: hashedPassword,
-          token_version: 1,
         },
       ])
       .select()
@@ -46,7 +55,11 @@ export async function POST(request: NextRequest) {
 
     if (insertError || !newUser) {
       return NextResponse.json(
-        { error: 'Failed to create user' },
+        {
+          error:
+            insertError?.message ||
+            'Failed to create user. Verify users table schema and Supabase configuration.',
+        },
         { status: 500 }
       );
     }
@@ -55,17 +68,23 @@ export async function POST(request: NextRequest) {
     const accessToken = generateAccessToken({
       userId: newUser.id,
       email: newUser.email,
-      tokenVersion: newUser.token_version,
+      tokenVersion: newUser.token_version ?? 1,
     });
     const refreshToken = generateRefreshToken({
       userId: newUser.id,
       email: newUser.email,
-      tokenVersion: newUser.token_version,
+      tokenVersion: newUser.token_version ?? 1,
     });
 
     // Create response with secure cookies
     const response = NextResponse.json(
-      { user: { id: newUser.id, email: newUser.email, name: newUser.name } },
+      {
+        user: {
+          id: newUser.id,
+          email: newUser.email,
+          name: newUser.full_name ?? newUser.name,
+        },
+      },
       { status: 201 }
     );
 
@@ -87,8 +106,12 @@ export async function POST(request: NextRequest) {
     return response;
   } catch (error) {
     console.error('Register error:', error);
+    const message =
+      process.env.NODE_ENV === 'development' && error instanceof Error
+        ? error.message
+        : 'Internal server error';
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: message },
       { status: 500 }
     );
   }

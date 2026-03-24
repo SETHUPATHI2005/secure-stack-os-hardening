@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
   try {
-    const token = request.cookies.get('accessToken')?.value;
+    const token = extractTokenFromCookie(request.headers.get('cookie') ?? undefined);
 
     if (!token) {
       return NextResponse.json(
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
 
     if (!decoded) {
       return NextResponse.json(
-        { error: 'Invalid token' },
+        { error: 'Unauthorized' },
         { status: 401 }
       );
     }
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
       .from('audit_trail')
       .select('*')
       .eq('user_id', userId)
-      .order('created_at', { ascending: false })
+      .order('timestamp', { ascending: false })
       .limit(500);
 
     if (error) {
@@ -46,8 +46,12 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error('Error fetching audit trail:', error);
+    const message =
+      process.env.NODE_ENV === 'development' && error instanceof Error
+        ? error.message
+        : 'Internal server error';
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: message },
       { status: 500 }
     );
   }

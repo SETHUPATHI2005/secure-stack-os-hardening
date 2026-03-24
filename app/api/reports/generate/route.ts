@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 import { verifyAccessToken } from '@/lib/auth.server';
 import { extractTokenFromCookie } from '@/lib/auth';
-import PDFDocument from 'pdfkit';
+import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+
+export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
   try {
-    const token = extractTokenFromCookie(request.headers.get('cookie'));
+    const token = extractTokenFromCookie(request.headers.get('cookie') ?? undefined);
     if (!token) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -17,91 +19,96 @@ export async function POST(request: NextRequest) {
     }
 
     // Fetch user data and statistics
-    const { data: user } = await supabaseAdmin
+    const { data: user, error: userError } = await supabaseAdmin
       .from('users')
       .select('*')
       .eq('id', payload.userId)
       .single();
 
-    const { data: incidents } = await supabaseAdmin
+    const { data: incidents, error: incidentsError } = await supabaseAdmin
       .from('incidents')
       .select('*')
       .eq('user_id', payload.userId);
 
-    const { data: compliance } = await supabaseAdmin
+    const { data: compliance, error: complianceError } = await supabaseAdmin
       .from('compliance')
       .select('*')
       .eq('user_id', payload.userId);
 
-    const { data: vulnerabilities } = await supabaseAdmin
+    const { data: vulnerabilities, error: vulnerabilitiesError } = await supabaseAdmin
       .from('vulnerabilities')
       .select('*')
       .eq('user_id', payload.userId);
 
-    // Create PDF document
-    const doc = new PDFDocument();
-    const buffers: Buffer[] = [];
-
-    doc.on('data', (chunk: Buffer) => buffers.push(chunk));
-
-    // Header
-    doc.fontSize(24).font('Helvetica-Bold').text('Security Report', 50, 50);
-    doc.fontSize(12).font('Helvetica').text(`Generated: ${new Date().toLocaleDateString()}`, 50, 80);
-    doc.fontSize(10).text(`Organization: ${user?.name || 'N/A'}`, 50, 100);
-
-    // Executive Summary
-    doc.moveDown();
-    doc.fontSize(16).font('Helvetica-Bold').text('Executive Summary', 50);
-    doc.fontSize(11).font('Helvetica');
-    doc.text(`Total Incidents: ${incidents?.length || 0}`, 50);
-    doc.text(`Open Incidents: ${incidents?.filter((i: any) => i.status === 'open').length || 0}`, 50);
-    doc.text(`Critical Vulnerabilities: ${vulnerabilities?.filter((v: any) => v.cvss_score >= 9).length || 0}`, 50);
-    doc.text(`Compliance Frameworks: ${compliance?.length || 0}`, 50);
-
-    // Incidents Section
-    if (incidents && incidents.length > 0) {
-      doc.moveDown();
-      doc.fontSize(14).font('Helvetica-Bold').text('Recent Incidents');
-      
-      incidents.slice(0, 10).forEach((incident: any, idx: number) => {
-        doc.fontSize(10).font('Helvetica-Bold').text(`${idx + 1}. ${incident.title}`);
-        doc.fontSize(9).font('Helvetica')
-          .text(`Severity: ${incident.severity}`, { indent: 20 })
-          .text(`Status: ${incident.status}`, { indent: 20 })
-          .text(`Description: ${incident.description || 'N/A'}`, { indent: 20 });
+    if (userError || incidentsError || complianceError || vulnerabilitiesError) {
+      console.error('Report data fetch error:', {
+        userError,
+        incidentsError,
+        complianceError,
+        vulnerabilitiesError,
       });
+      return NextResponse.json(
+        { error: 'Failed to load report data. Verify database tables and permissions.' },
+        { status: 500 }
+      );
     }
 
-    // Vulnerabilities Section
-    if (vulnerabilities && vulnerabilities.length > 0) {
-      doc.moveDown();
-      doc.fontSize(14).font('Helvetica-Bold').text('Top Vulnerabilities');
-      
-      vulnerabilities.slice(0, 5).forEach((vuln: any, idx: number) => {
-        doc.fontSize(10).font('Helvetica-Bold').text(`${idx + 1}. ${vuln.title}`);
-        doc.fontSize(9).font('Helvetica')
-          .text(`CVSS Score: ${vuln.cvss_score}`, { indent: 20 })
-          .text(`Severity: ${vuln.severity}`, { indent: 20 })
-          .text(`Status: ${vuln.status}`, { indent: 20 });
+    // Build PDF with pdf-lib to avoid pdfkit/fontkit ESM build issues.
+    const pdfDoc = await PDFDocument.create();
+    const page = pdfDoc.addPage([595.28, 841.89]); // A4
+    const { height } = page.getSize();
+    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+    const toPdfText = (value: unknown): string => {
+      // pdf-lib's standard fonts use WinAnsi encoding; normalize unsupported chars.
+      return String(value ?? '')
+        .replace(/[\r\n\t]+/g, ' ')
+        .replace(/[^\x20-\x7E]/g, '?')
+        .slice(0, 180);
+    };
+
+    let y = height - 50;
+    const drawLine = (text: string, size = 11, isBold = false, color = rgb(0.11, 0.14, 0.2)) => {
+      if (y < 40) {
+        return;
+      }
+      page.drawText(text, {
+        x: 50,
+        y,
+        size,
+        font: isBold ? bold : font,
+        color,
       });
-    }
+      y -= size + 6;
+    };
 
-    // Compliance Section
-    if (compliance && compliance.length > 0) {
-      doc.moveDown();
-      doc.fontSize(14).font('Helvetica-Bold').text('Compliance Status');
-      
-      compliance.forEach((comp: any) => {
-        doc.fontSize(10).font('Helvetica-Bold').text(`${comp.framework}`);
-        doc.fontSize(9).font('Helvetica')
-          .text(`Status: ${comp.status}`, { indent: 20 })
-          .text(`Description: ${comp.description || 'N/A'}`, { indent: 20 });
-      });
-    }
+    drawLine('Security Report', 22, true, rgb(0.04, 0.35, 0.53));
+    drawLine(toPdfText(`Generated: ${new Date().toLocaleDateString()}`), 10);
+    drawLine(toPdfText(`Organization: ${user?.full_name || user?.name || 'N/A'}`), 10);
+    y -= 8;
 
-    doc.end();
+    drawLine('Executive Summary', 15, true);
+    drawLine(toPdfText(`Total Incidents: ${incidents?.length || 0}`));
+    drawLine(toPdfText(`Open Incidents: ${incidents?.filter((i: any) => i.status === 'open').length || 0}`));
+    drawLine(toPdfText(`Critical Vulnerabilities: ${vulnerabilities?.filter((v: any) => v.cvss_score >= 9).length || 0}`));
+    drawLine(toPdfText(`Compliance Frameworks: ${compliance?.length || 0}`));
+    y -= 8;
 
-    const pdf = Buffer.concat(buffers);
+    drawLine('Recent Incidents', 14, true);
+    (incidents || []).slice(0, 5).forEach((incident: any, idx: number) => {
+      drawLine(toPdfText(`${idx + 1}. ${incident.title || 'Untitled Incident'}`), 10, true);
+      drawLine(toPdfText(`   Severity: ${incident.severity || 'n/a'} | Status: ${incident.status || 'n/a'}`), 9);
+    });
+    y -= 8;
+
+    drawLine('Top Vulnerabilities', 14, true);
+    (vulnerabilities || []).slice(0, 5).forEach((vuln: any, idx: number) => {
+      drawLine(toPdfText(`${idx + 1}. ${vuln.title || 'Untitled Vulnerability'}`), 10, true);
+      drawLine(toPdfText(`   CVSS: ${vuln.cvss_score ?? 'n/a'} | Severity: ${vuln.severity || 'n/a'} | Status: ${vuln.status || 'n/a'}`), 9);
+    });
+
+    const pdf = Buffer.from(await pdfDoc.save());
 
     return new NextResponse(pdf, {
       headers: {
@@ -111,8 +118,12 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('Generate report error:', error);
+    const message =
+      process.env.NODE_ENV === 'development' && error instanceof Error
+        ? error.message
+        : 'Failed to generate report';
     return NextResponse.json(
-      { error: 'Failed to generate report' },
+      { error: message },
       { status: 500 }
     );
   }

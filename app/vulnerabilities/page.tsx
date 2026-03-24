@@ -35,7 +35,8 @@ export default function VulnerabilitiesPage() {
     try {
       const response = await fetch('/api/vulnerabilities');
       const data = await response.json();
-      setVulnerabilities(data);
+       // Ensure we have an array (handle error responses)
+       setVulnerabilities(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Failed to fetch vulnerabilities:', error);
     } finally {
