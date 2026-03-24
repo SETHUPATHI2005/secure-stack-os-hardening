@@ -12,6 +12,7 @@ import {
   Settings,
   LogOut,
   Menu,
+  Clock,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -35,6 +36,7 @@ export function Sidebar() {
     { href: '/vulnerabilities', label: 'Vulnerabilities', icon: AlertCircle },
     { href: '/access-logs', label: 'Access Logs', icon: FileText },
     { href: '/reports', label: 'Reports', icon: FileText },
+    { href: '/audit-trail', label: 'Audit Trail', icon: Clock },
     { href: '/settings', label: 'Settings', icon: Settings },
   ];
 
