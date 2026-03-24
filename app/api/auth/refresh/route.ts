@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyRefreshToken, generateAccessToken } from '@/lib/auth';
+import { verifyRefreshToken, generateAccessToken } from '@/lib/auth.server';
 
 export async function POST(request: NextRequest) {
   try {

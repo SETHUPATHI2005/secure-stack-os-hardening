@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
-import { verifyPassword, generateAccessToken, generateRefreshToken } from '@/lib/auth';
+import { verifyPassword, generateAccessToken, generateRefreshToken } from '@/lib/auth.server';
 
 export async function POST(request: NextRequest) {
   try {
