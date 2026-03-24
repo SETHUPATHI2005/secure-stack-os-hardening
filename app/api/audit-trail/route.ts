@@ -1,5 +1,6 @@
-import { createClient } from '@/lib/supabase';
-import { verifyToken } from '@/lib/auth';
+import { supabaseAdmin } from '@/lib/supabase';
+import { verifyAccessToken } from '@/lib/auth.server';
+import { extractTokenFromCookie } from '@/lib/auth';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const decoded = verifyToken(token);
+    const decoded = verifyAccessToken(token);
 
     if (!decoded) {
       return NextResponse.json(
@@ -22,15 +23,14 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const supabase = createClient();
-    const userId = decoded.sub || decoded.user_id;
+    const userId = decoded.userId;
 
     // Get audit trail entries for the current user
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('audit_trail')
       .select('*')
       .eq('user_id', userId)
-      .order('timestamp', { ascending: false })
+      .order('created_at', { ascending: false })
       .limit(500);
 
     if (error) {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
-import { verifyAccessToken, extractTokenFromCookie } from '@/lib/auth';
+import { verifyAccessToken } from '@/lib/auth.server';
+import { extractTokenFromCookie } from '@/lib/auth';
 import PDFDocument from 'pdfkit';
 
 export async function POST(request: NextRequest) {
